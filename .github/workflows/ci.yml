@@ -1,0 +1,53 @@
+name: evidence
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run harness and assert overall pass
+        run: |
+          python3 evidence/2026-12-26-mptokenauthorize/harness/model.py > /tmp/harness.json
+          python3 - <<'PY'
+          import json
+          with open("/tmp/harness.json") as f:
+              d = json.load(f)
+          print(f"passed={d['passed']} total={d['total']} digest={d['digest']}")
+          assert d["overall_pass"], "harness did not pass"
+          assert d["passed"] == d["total"]
+          PY
+
+      - name: Verify upstream pin anchors
+        run: bash evidence/2026-12-26-mptokenauthorize/scripts/verify-upstream-pin.sh
+
+      - name: Verify manifest
+        working-directory: evidence/2026-12-26-mptokenauthorize
+        run: sha256sum -c MANIFEST.sha256
+
+      - name: Tamper detection must fail
+        run: |
+          cp -r evidence/2026-12-26-mptokenauthorize /tmp/tamper-check
+          printf 'X' >> /tmp/tamper-check/REPORT.md
+          cd /tmp/tamper-check
+          if sha256sum -c MANIFEST.sha256; then
+            echo "tamper was not detected" >&2
+            exit 1
+          fi
+          echo "tamper detected as expected"
+
+      - name: Clean clone rerun
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/clean-clone
+          cd /tmp/clean-clone
+          git checkout ${{ github.sha }}
+          python3 evidence/2026-12-26-mptokenauthorize/harness/model.py > /tmp/clone-harness.json
+          cmp /tmp/clone-harness.json evidence/2026-12-26-mptokenauthorize/logs/harness.json
+          cd evidence/2026-12-26-mptokenauthorize
+          sha256sum -c MANIFEST.sha256
