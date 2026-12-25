@@ -1,0 +1,289 @@
+{
+  "cases": [
+    {
+      "case": "format_required_present_holder_absent",
+      "detail": "required sfMPTokenIssuanceID present, optional sfHolder absent: format ok",
+      "pass": true
+    },
+    {
+      "case": "format_required_absent_rejected",
+      "detail": "required field absent: template construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_holder_optional",
+      "detail": "exactly two fields, one soeREQUIRED and one soeOPTIONAL; holder present also format ok",
+      "pass": true
+    },
+    {
+      "case": "gate_mptokensv1_off_tem_disabled",
+      "detail": "featureMPTokensV1 off -> temDISABLED",
+      "pass": true
+    },
+    {
+      "case": "gate_mptokensv1_on_passes",
+      "detail": "featureMPTokensV1 on -> gate passes",
+      "pass": true
+    },
+    {
+      "case": "gate_off_precedes_invalid_flag_and_self_holder",
+      "detail": "gate off plus invalid flag plus account==holder -> temDISABLED first",
+      "pass": true
+    },
+    {
+      "case": "flags_zero_pass",
+      "detail": "flags=0 passes mask check",
+      "pass": true
+    },
+    {
+      "case": "flags_unauthorize_pass",
+      "detail": "tfMPTUnauthorize (0x00000001) is the one permitted transaction-specific bit",
+      "pass": true
+    },
+    {
+      "case": "flags_universal_pass",
+      "detail": "tfFullyCanonicalSig and tfInnerBatchTxn (featureBatch on) pass, alone and with tfMPTUnauthorize",
+      "pass": true
+    },
+    {
+      "case": "flags_inner_batch_without_batch_feature_invalid",
+      "detail": "tfInnerBatchTxn with featureBatch off -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_bit1_invalid",
+      "detail": "flags=0x00000002 -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_all_bits_invalid",
+      "detail": "flags=0xFFFFFFFF -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "preflight_self_holder_tem_malformed",
+      "detail": "sfAccount == sfHolder -> temMALFORMED",
+      "pass": true
+    },
+    {
+      "case": "preflight_holder_absent_success",
+      "detail": "sfHolder absent: account never equals absent optional -> tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "preflight_holder_different_success",
+      "detail": "sfHolder different from sfAccount -> tesSUCCESS; existence is not read here",
+      "pass": true
+    },
+    {
+      "case": "generic_preclaim_failure_precedes_own",
+      "detail": "generic check failure returned before own preclaim runs",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_mpt_absent_not_found_issuance_absent_too",
+      "detail": "MPToken absent -> tecOBJECT_NOT_FOUND even when the issuance is also absent (checked first, by design)",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_amount_nonzero_has_obligations",
+      "detail": "sfMPTAmount=1 (and 2^64-1) with issuance present -> tecHAS_OBLIGATIONS",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_amount_nonzero_issuance_absent_tef_internal",
+      "detail": "sfMPTAmount nonzero but issuance absent -> tefINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_locked_nonzero_has_obligations",
+      "detail": "amount 0, sfLockedAmount=1 -> tecHAS_OBLIGATIONS",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_locked_nonzero_issuance_absent_tef_internal",
+      "detail": "amount 0, locked nonzero, issuance absent -> tefINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_amount_checked_before_locked",
+      "detail": "both nonzero: amount branch reported first",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_zero_amounts_locked_absent_success",
+      "detail": "amount 0, locked absent (value_or 0) or 0 -> tesSUCCESS, issuance existence not required",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_vault_locked_no_permission",
+      "detail": "featureSingleAssetVault on and lsfMPTLocked set -> tecNO_PERMISSION",
+      "pass": true
+    },
+    {
+      "case": "holder_unauth_locked_flag_vault_feature_off_success",
+      "detail": "lsfMPTLocked set but featureSingleAssetVault off -> tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "holder_create_issuance_absent_not_found",
+      "detail": "issuance absent -> tecOBJECT_NOT_FOUND, before duplicate check",
+      "pass": true
+    },
+    {
+      "case": "holder_create_issuer_self_no_permission_precedes_duplicate",
+      "detail": "account is issuer -> tecNO_PERMISSION even if an MPToken already exists",
+      "pass": true
+    },
+    {
+      "case": "holder_create_duplicate",
+      "detail": "MPToken already exists -> tecDUPLICATE",
+      "pass": true
+    },
+    {
+      "case": "holder_create_success",
+      "detail": "issuance present, not issuer, no MPToken -> tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "issuer_holder_account_absent_no_dst_precedes_issuance",
+      "detail": "holder account absent -> tecNO_DST even when issuance is also absent",
+      "pass": true
+    },
+    {
+      "case": "issuer_issuance_absent_not_found",
+      "detail": "holder present, issuance absent -> tecOBJECT_NOT_FOUND",
+      "pass": true
+    },
+    {
+      "case": "issuer_non_issuer_no_permission_precedes_require_auth",
+      "detail": "account is not issuer -> tecNO_PERMISSION even without lsfMPTRequireAuth",
+      "pass": true
+    },
+    {
+      "case": "issuer_require_auth_absent_no_auth",
+      "detail": "issuer but lsfMPTRequireAuth unset -> tecNO_AUTH, before holder MPToken check",
+      "pass": true
+    },
+    {
+      "case": "issuer_holder_mpt_absent_not_found_precedes_pseudo",
+      "detail": "holder MPToken absent -> tecOBJECT_NOT_FOUND even for a pseudo-account holder",
+      "pass": true
+    },
+    {
+      "case": "issuer_pseudo_holder_no_permission",
+      "detail": "pseudo-account holder (vault/loan-broker) -> tecNO_PERMISSION",
+      "pass": true
+    },
+    {
+      "case": "issuer_preclaim_success_both_flag_values",
+      "detail": "all issuer checks pass -> tesSUCCESS with and without tfMPTUnauthorize (flag not read on this path)",
+      "pass": true
+    },
+    {
+      "case": "apply_account_missing_tec_internal",
+      "detail": "submitter account entry absent -> tecINTERNAL, no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_delete_success_effect_order",
+      "detail": "effects in order: dirRemove (keepRoot=false), owner count -1, erase MPToken",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_delete_missing_or_nonzero_tec_internal",
+      "detail": "MPToken absent or amount nonzero at apply -> tecINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_delete_dir_remove_fail_tec_internal",
+      "detail": "dirRemove false -> tecINTERNAL, no decrement or erase",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_create_success_effects",
+      "detail": "effects: dirLink, create MPToken with flags 0, owner count +1",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_create_reserve_waived_owner_lt2",
+      "detail": "owner count 0 or 1: reserveCreate is zero, prior balance 0 still succeeds",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_create_insufficient_reserve",
+      "detail": "owner count 2, prior balance below reserve -> tecINSUFFICIENT_RESERVE",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_create_reserve_boundary_equal_success",
+      "detail": "prior balance exactly equal to reserve -> tesSUCCESS (strict less-than check)",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_create_invalid_issuance_lending_tec_internal",
+      "detail": "issuance absent or account is issuer, featureLendingProtocol on -> tecINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_holder_create_dir_link_failure_passthrough",
+      "detail": "dirLink failure result returned unchanged",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_issuance_absent_tec_internal",
+      "detail": "issuer path, issuance absent at apply -> tecINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_non_issuer_tec_internal",
+      "detail": "issuer path, account not issuer at apply -> tecINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_holder_mpt_absent_tec_internal",
+      "detail": "issuer path, holder MPToken absent at apply -> tecINTERNAL",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_authorize_sets_bit_preserving_others",
+      "detail": "authorize sets lsfMPTAuthorized, preserving other flag bits, then updates",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_authorize_already_set_update_only",
+      "detail": "already authorized: no flag write, update still performed, tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_unauthorize_clears_bit",
+      "detail": "unauthorize clears lsfMPTAuthorized, preserving other bits",
+      "pass": true
+    },
+    {
+      "case": "apply_issuer_unauthorize_already_clear_update_only",
+      "detail": "already unauthorized: no flag write, update still performed, tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "create_helper_dir_insert_fail_tec_dir_full",
+      "detail": "dirInsert returns no node -> tecDIR_FULL, nothing inserted",
+      "pass": true
+    },
+    {
+      "case": "create_helper_success_fields",
+      "detail": "dirInsert, create with caller-supplied flags, set owner node, insert",
+      "pass": true
+    },
+    {
+      "case": "invariant_holder_one_issuer_zero_no_issuance_change",
+      "detail": "holder success creates or deletes exactly one MPToken; issuer success creates/deletes none; no issuance entry is created or deleted on any path",
+      "pass": true
+    }
+  ],
+  "digest": "9c0c3bf1518a0445b81cb26f4cb624ffb2da8bc0821844f29e8977ff2f6eed9a",
+  "overall_pass": true,
+  "passed": 56,
+  "pin": "0085a1ff885d6a446369cf73a4430f75af22be55",
+  "total": 56
+}
